@@ -11,7 +11,7 @@ interface RegistrationModalProps {
   isOpen: boolean;
   onClose: () => void;
   selectedCourse?: string;
-  onSuccess: (whatsappLink: string) => void;
+  onSuccess: (whatsappLink: string, program: string, name: string) => void;
 }
 
 const allCourses = tracks.map((track) => ({
@@ -85,6 +85,9 @@ export const RegistrationModal = ({
         registrationMessage({ name, whatsapp, program, locationName })
       );
 
+      const submittedProgram = program;
+      const submittedName = name;
+
       setName("");
       setWhatsapp("");
       setProgram("");
@@ -92,7 +95,7 @@ export const RegistrationModal = ({
       setConsent(false);
 
       onClose();
-      onSuccess(link);
+      onSuccess(link, submittedProgram, submittedName);
     } catch (err) {
       console.error("Registration error:", err);
       setError(

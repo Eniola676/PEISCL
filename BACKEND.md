@@ -183,7 +183,7 @@ yet**. Checkout only activates when both are true:
 2. The course has a non-zero price in `COURSE_PRICES_NGN` in
    `src/data/courses.ts` (keyed by course slug, in Naira)
 
-Until then `/api/paystack/initialize` returns `503` and no payment UI is shown.
+Until then `/api/paystack/initialize` returns `503` and the Pay buttons stay hidden.
 This is intentional — it makes it impossible to charge a placeholder amount.
 
 ### To go live
@@ -201,8 +201,11 @@ This is intentional — it makes it impossible to charge a placeholder amount.
 4. **Test the webhook with Paystack's dashboard tester before taking real
    payments.** Signature verification uses the raw request body; this has been
    written carefully but has not been verified against live Paystack traffic.
-5. Build the checkout button in the UI (not yet added — nothing calls
-   `/api/paystack/initialize` today).
+5. Pay buttons appear automatically once step 2 is done. They show on the
+   course list, the course page, and after registering. The site asks
+   `/api/paystack/status` whether to show them. After paying, Paystack sends
+   the student to `/payment-complete`, which confirms the result through
+   `/api/paystack/verify`.
 
 ---
 

@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getCourseBySlug } from "../../src/data/courses.js";
 import { badRequest, guardMethod, readJsonBody, serverError } from "../_lib/http.js";
+import { getClientKey, isRateLimited } from "../_lib/rateLimit.js";
 import { LIMITS, cleanString, isValidEmail } from "../_lib/validate.js";
 
 /**
@@ -14,6 +15,12 @@ import { LIMITS, cleanString, isValidEmail } from "../_lib/validate.js";
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (guardMethod(req, res, "POST")) return;
+
+  if (isRateLimited(getClientKey(req), 10, 10 * 60 * 1000)) {
+    return res
+      .status(429)
+      .json({ success: false, error: "Too many attempts. Please wait a few minutes." });
+  }
 
   if (process.env.PAYSTACK_ENABLED !== "true") {
     return res
@@ -31,6 +38,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if (!email || !isValidEmail(email)) return badRequest(res, "A valid email is required");
   if (!courseSlug) return badRequest(res, "Course is required");
+  if (body.consent !== true) return badRequest(res, "Consent is required");
 
   const course = getCourseBySlug(courseSlug);
   if (!course) return badRequest(res, "Unknown course");

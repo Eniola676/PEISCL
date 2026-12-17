@@ -1,15 +1,19 @@
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, Lock, MapPin } from "lucide-react";
 import { Course, formatPrice } from "../data/courses";
 import { formatLocationSummary } from "../data/locations";
 import { getTrackImage } from "../lib/trackImage";
+import { useCanPayOnline } from "../lib/payments";
 import { Button } from "./ui/button";
 
 interface CourseBookingCardProps {
   course: Course;
   onRegister: () => void;
+  onPay?: () => void;
 }
 
-export const CourseBookingCard = ({ course, onRegister }: CourseBookingCardProps) => {
+export const CourseBookingCard = ({ course, onRegister, onPay }: CourseBookingCardProps) => {
+  const canPay = useCanPayOnline(course) && Boolean(onPay);
+
   return (
     <div className="rounded-3xl overflow-hidden border border-white/10 bg-gray-900 shadow-2xl">
       {/* Image */}
@@ -59,6 +63,16 @@ export const CourseBookingCard = ({ course, onRegister }: CourseBookingCardProps
             <ArrowRight className="w-4 h-4" />
           </Button>
         </div>
+
+        {canPay && (
+          <Button
+            onClick={onPay}
+            className="w-full mt-5 bg-emerald-500 border-transparent text-white hover:bg-emerald-600"
+          >
+            <Lock className="w-4 h-4" />
+            Pay {formatPrice(course.priceNgn)} now
+          </Button>
+        )}
       </div>
     </div>
   );

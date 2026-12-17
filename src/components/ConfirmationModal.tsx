@@ -1,17 +1,26 @@
-import { MessageCircle } from "lucide-react";
+import { Lock, MessageCircle } from "lucide-react";
+import { Course, formatPrice } from "../data/courses";
+import { useCanPayOnline } from "../lib/payments";
 import { Button } from "./ui/button";
 
 interface ConfirmationModalProps {
   isOpen: boolean;
   onClose: () => void;
   whatsappLink?: string;
+  /** The course just registered for, so it can be paid for straight away. */
+  course?: Course;
+  onPay?: (course: Course) => void;
 }
 
 export const ConfirmationModal = ({
   isOpen,
   onClose,
   whatsappLink,
+  course,
+  onPay,
 }: ConfirmationModalProps) => {
+  const canPay = useCanPayOnline(course) && Boolean(onPay);
+
   if (!isOpen) return null;
 
   return (
@@ -40,6 +49,18 @@ export const ConfirmationModal = ({
                 <MessageCircle className="w-4 h-4" />
                 Send on WhatsApp
               </a>
+            </Button>
+          )}
+
+          {canPay && course && onPay && (
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={() => onPay(course)}
+              className="w-full"
+            >
+              <Lock className="w-4 h-4" />
+              Pay {formatPrice(course.priceNgn)} now
             </Button>
           )}
 

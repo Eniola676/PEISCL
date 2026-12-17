@@ -10,7 +10,9 @@ import {
   Filter,
   Compass,
   MapPin,
+  Lock,
 } from "lucide-react";
+import { useCanPayOnline } from "../lib/payments";
 import { Course, coursesData, tracks, levels, Level, formatPrice } from "../data/courses";
 import { formatLocationSummary } from "../data/locations";
 import { accentStyles, getTrackAccent } from "../lib/trackAccent";
@@ -24,9 +26,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popove
 interface CourseCardProps {
   course: Course;
   onRegister: () => void;
+  onPay: () => void;
 }
 
-const CourseCard = ({ course, onRegister }: CourseCardProps) => {
+const CourseCard = ({ course, onRegister, onPay }: CourseCardProps) => {
+  const canPay = useCanPayOnline(course);
   const accent = accentStyles[getTrackAccent(course.track)];
 
   return (
@@ -88,9 +92,17 @@ const CourseCard = ({ course, onRegister }: CourseCardProps) => {
             View full course details
             <ArrowRight className="w-4 h-4" />
           </Link>
-          <Button onClick={onRegister} className="sm:ml-auto w-full sm:w-auto">
-            Register
-          </Button>
+          <div className="sm:ml-auto flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+            {canPay && (
+              <Button variant="outline" onClick={onPay} className="w-full sm:w-auto">
+                <Lock className="w-4 h-4" />
+                Pay now
+              </Button>
+            )}
+            <Button onClick={onRegister} className="w-full sm:w-auto">
+              Register
+            </Button>
+          </div>
         </div>
       </div>
     </div>
@@ -161,9 +173,10 @@ function FacetFilter<T extends string>({
 
 interface CoursesPageProps {
   onRegisterClick: (courseName: string) => void;
+  onPayClick: (course: Course) => void;
 }
 
-export const CoursesPage = ({ onRegisterClick }: CoursesPageProps) => {
+export const CoursesPage = ({ onRegisterClick, onPayClick }: CoursesPageProps) => {
   const id = useId();
   const [searchParams, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState("");
@@ -363,6 +376,7 @@ export const CoursesPage = ({ onRegisterClick }: CoursesPageProps) => {
                 key={course.id}
                 course={course}
                 onRegister={() => onRegisterClick(course.title)}
+                onPay={() => onPayClick(course)}
               />
             ))}
           </div>

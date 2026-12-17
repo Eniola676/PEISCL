@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Clock, Users, Award, CheckCircle2, MapPin } from "lucide-react";
-import { getCourseBySlug } from "../data/courses";
+import { ArrowLeft, Clock, Users, Award, CheckCircle2, MapPin, Lock } from "lucide-react";
+import { Course, formatPrice, getCourseBySlug } from "../data/courses";
+import { useCanPayOnline } from "../lib/payments";
 import { formatLocationSummary } from "../data/locations";
 import { accentStyles, getTrackAccent } from "../lib/trackAccent";
 import { levelStyles } from "../lib/levelStyle";
@@ -9,11 +10,13 @@ import { Button } from "../components/ui/button";
 
 interface CourseDetailPageProps {
   onRegisterClick: (courseName: string) => void;
+  onPayClick: (course: Course) => void;
 }
 
-export const CourseDetailPage = ({ onRegisterClick }: CourseDetailPageProps) => {
+export const CourseDetailPage = ({ onRegisterClick, onPayClick }: CourseDetailPageProps) => {
   const { slug } = useParams<{ slug: string }>();
   const course = slug ? getCourseBySlug(slug) : undefined;
+  const canPay = useCanPayOnline(course);
 
   const accent = course ? accentStyles[getTrackAccent(course.track)] : accentStyles.purple;
 
@@ -54,7 +57,11 @@ export const CourseDetailPage = ({ onRegisterClick }: CourseDetailPageProps) => 
         <div className="min-w-0 max-w-3xl">
         {/* Mobile/tablet booking card - inline, non-sticky */}
         <div className="lg:hidden mb-10">
-          <CourseBookingCard course={course} onRegister={() => onRegisterClick(course.title)} />
+          <CourseBookingCard
+            course={course}
+            onRegister={() => onRegisterClick(course.title)}
+            onPay={() => onPayClick(course)}
+          />
         </div>
 
         {/* Header */}
@@ -176,11 +183,27 @@ export const CourseDetailPage = ({ onRegisterClick }: CourseDetailPageProps) => 
         >
           Register for this course
         </Button>
+
+        {canPay && (
+          <Button
+            size="lg"
+            variant="outline"
+            onClick={() => onPayClick(course)}
+            className="w-full mt-3"
+          >
+            <Lock className="w-4 h-4" />
+            Pay {formatPrice(course.priceNgn)} now
+          </Button>
+        )}
         </div>
 
         {/* Desktop booking card - sticky sidebar */}
         <div className="hidden lg:block sticky top-32 min-w-0">
-          <CourseBookingCard course={course} onRegister={() => onRegisterClick(course.title)} />
+          <CourseBookingCard
+            course={course}
+            onRegister={() => onRegisterClick(course.title)}
+            onPay={() => onPayClick(course)}
+          />
         </div>
         </div>
       </div>
